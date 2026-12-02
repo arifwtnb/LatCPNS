@@ -1,7 +1,7 @@
 const admin = require("firebase-admin");
 const { createClient } = require("@supabase/supabase-js");
 
-const firebaseApp = admin.initializeApp(
+const firebaseApp = admin.apps.find(app => app?.name === "latcpns-data-api") || admin.initializeApp(
   { projectId: process.env.FIREBASE_PROJECT_ID || "latcpns-3938d" },
   "latcpns-data-api"
 );
@@ -31,6 +31,16 @@ function sendJson(res, status, value) {
 }
 
 function readJson(req) {
+  if (req.body !== undefined) {
+    if (typeof req.body === "string") {
+      try {
+        return Promise.resolve(req.body ? JSON.parse(req.body) : {});
+      } catch {
+        return Promise.reject(httpError(400, "Invalid JSON request body."));
+      }
+    }
+    return Promise.resolve(req.body);
+  }
   return new Promise((resolve, reject) => {
     let body = "";
     req.on("data", chunk => {
