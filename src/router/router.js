@@ -51,9 +51,8 @@ function bindGlobalNavigation() {
     };
   });
 
-  const logoutButton = document.querySelector("#logoutButton");
-  if (logoutButton) {
-    logoutButton.onclick = async () => {
+  document.querySelectorAll("[data-logout]").forEach(el => {
+    el.onclick = async () => {
       try {
         await signOut(auth);
         navigate("home");
@@ -61,7 +60,7 @@ function bindGlobalNavigation() {
         showDataError(error);
       }
     };
-  }
+  });
 
   document.querySelectorAll("[data-start-package]").forEach(el => {
     el.onclick = () => {
